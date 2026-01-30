@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sản phẩm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 28px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .sort-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 4px;
+            background-color: #4CAF50;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #45a049;
+        }
+        
+        .btn.active {
+            background-color: #2196F3;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .pagination-controls select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .pagination-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .pagination-buttons button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .pagination-buttons button:hover:not(:disabled) {
+            background-color: #f0f0f0;
+        }
+        
+        .pagination-buttons button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination-info {
+            margin-left: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+        }
+        
+        th {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        /* Alternating row colors - black and white */
+        tbody tr:nth-child(odd) {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        
+        tbody tr:hover {
+            opacity: 0.8;
+        }
+        
+        .product-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .product-images img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        
+        .product-title {
+            max-width: 300px;
+            word-wrap: break-word;
+        }
+        
+        .product-price {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        tbody tr:nth-child(odd) .product-price {
+            color: #90EE90;
+        }
+        
+        .category-name {
+            font-style: italic;
+            color: #666;
+        }
+        
+        tbody tr:nth-child(odd) .category-name {
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quản lý sản phẩm</h1>
+        
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Tìm kiếm theo tên sản phẩm..." oninput="handleSearch()">
+            </div>
+            <div class="sort-buttons">
+                <button class="btn" onclick="sortByPrice('asc')">Giá tăng dần</button>
+                <button class="btn" onclick="sortByPrice('desc')">Giá giảm dần</button>
+                <button class="btn" onclick="sortByName('asc')">Tên A-Z</button>
+                <button class="btn" onclick="sortByName('desc')">Tên Z-A</button>
+            </div>
+        </div>
+        
+        <div class="pagination-controls">
+            <label>Hiển thị:</label>
+            <select id="items-per-page" onchange="handleItemsPerPageChange()">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+            </select>
+            <div class="pagination-buttons">
+                <button id="prev-btn" onclick="changePage(-1)">Trước</button>
+                <button id="next-btn" onclick="changePage(1)">Sau</button>
+            </div>
+            <div class="pagination-info" id="pagination-info"></div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá</th>
+                    <th>Danh mục</th>
+                    <th>Mô tả</th>
+                </tr>
+            </thead>
+            <tbody id="product-body">
+                <!-- Dữ liệu sẽ được load vào đây -->
+            </tbody>
+        </table>
+    </div>
+    
+    <script src="products.js"></script>
+</body>
+</html>
